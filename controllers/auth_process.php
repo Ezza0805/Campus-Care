@@ -3,24 +3,19 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/config.php';
+require_once BASE_PATH . '/config/database.php';
+require_once BASE_PATH . '/models/UserModel.php';
 
-$action = $_GET['action'] ?? '';
+$action    = $_GET['action'] ?? '';
+$userModel = new UserModel($pdo);
 
 // ----------------------------------------------------
-// 1. HANDLER LOGIN
+// 1. HANDLER LOGIN OTOMATIS
 // ----------------------------------------------------
 if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $selected_role = $_POST['role'] ?? 'mahasiswa';
-    $password = $_POST['sandi'] ?? '';
-
-    if ($selected_role === 'mahasiswa') {
-        $account_input = trim($_POST['akun_mahasiswa'] ?? '');
-    } elseif ($selected_role === 'upf') {
-        $account_input = trim($_POST['akun_upf'] ?? '');
-    } else {
-        $account_input = trim($_POST['akun_admin'] ?? '');
-    }
+    $account_input = trim($_POST['akun'] ?? '');
+    $password      = $_POST['sandi'] ?? '';
 
     if (empty($account_input) || empty($password)) {
         $_SESSION['error'] = "Silakan isi identitas akun dan kata sandi Anda!";
@@ -28,23 +23,8 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    $db_role = ($selected_role === 'upf') ? 'petugas' : $selected_role;
-
-    // Perbaikan: Gunakan parameter terpisah (:email dan :identity)
-    $stmt = $pdo->prepare("
-        SELECT * FROM users 
-        WHERE (email = :email OR identity_number = :identity) 
-          AND role = :role 
-        LIMIT 1
-    ");
-    
-    $stmt->execute([
-        'email'    => $account_input,
-        'identity' => $account_input,
-        'role'     => $db_role
-    ]);
-    
-    $user = $stmt->fetch();
+    // Cari user di database berdasarkan Email atau NIM/ID
+    $user = $userModel->findByAccount($account_input);
 
     if ($user && (password_verify($password, $user['password']) || $password === $user['password'])) {
         if ($user['status'] !== 'aktif') {
@@ -53,11 +33,13 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
         }
 
+        // Simpan sesi user
         $_SESSION['user_id']         = $user['id'];
         $_SESSION['name']            = $user['name'];
         $_SESSION['role']            = $user['role'];
         $_SESSION['identity_number'] = $user['identity_number'];
 
+        // Redirect otomatis berdasarkan role di database
         if ($user['role'] === 'admin') {
             header("Location: " . BASE_URL . "resources/views/admin/dashboard.php");
         } elseif ($user['role'] === 'petugas') {
@@ -67,7 +49,7 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         exit();
     } else {
-        $_SESSION['error'] = "Identitas akun atau kata sandi tidak cocok dengan role " . strtoupper($selected_role) . "!";
+        $_SESSION['error'] = "Identitas akun atau kata sandi Anda salah!";
         header("Location: " . BASE_URL . "login.php");
         exit();
     }
@@ -91,27 +73,18 @@ if ($action === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $db_role = ($daftar_sebagai === 'upf') ? 'petugas' : 'mahasiswa';
 
-    $checkStmt = $pdo->prepare("SELECT id FROM users WHERE email = :email OR identity_number = :nim LIMIT 1");
-    $checkStmt->execute(['email' => $email, 'nim' => $nim]);
-    if ($checkStmt->fetch()) {
+    if ($userModel->isExists($email, $nim)) {
         $_SESSION['error'] = "Email atau NIM/ID tersebut sudah terdaftar!";
         header("Location: " . BASE_URL . "login.php#daftar");
         exit();
     }
 
-    $hashed_password = password_hash($sandi_baru, PASSWORD_BCRYPT);
-
-    $insertStmt = $pdo->prepare("
-        INSERT INTO users (identity_number, name, email, password, role, status) 
-        VALUES (:identity, :name, :email, :password, :role, 'aktif')
-    ");
-
-    $success = $insertStmt->execute([
-        'identity' => $nim,
-        'name'     => $nama,
-        'email'    => $email,
-        'password' => $hashed_password,
-        'role'     => $db_role
+    $success = $userModel->register([
+        'identity_number' => $nim,
+        'name'            => $nama,
+        'email'           => $email,
+        'password'        => $sandi_baru,
+        'role'            => $db_role
     ]);
 
     if ($success) {

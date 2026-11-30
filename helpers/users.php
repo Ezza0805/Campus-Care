@@ -1,4 +1,5 @@
 <?php
+require_once BASE_PATH . '/models/UserModel.php';
 
 function getAuthUser($pdo) {
     $userId = $_SESSION['user_id'] ?? null;
@@ -7,9 +8,9 @@ function getAuthUser($pdo) {
         return getFallbackUser();
     }
 
-    $stmt = $pdo->prepare("SELECT name, identity_number, department, status, avatar FROM users WHERE id = ?");
-    $stmt->execute([$userId]);
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    // Menggunakan UserModel untuk mengambil data pengguna
+    $userModel = new UserModel($pdo);
+    $user      = $userModel->findById($userId);
 
     return $user ?: getFallbackUser();
 }
@@ -23,5 +24,4 @@ function getFallbackUser() {
         'avatar'          => null
     ];
 }
-
 ?>

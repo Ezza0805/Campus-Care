@@ -7,7 +7,8 @@ define('DB_USER', 'root');
 define('DB_PASS', ''); // Isi password MySQL jika ada
 
 if (!defined('BASE_URL')) {
-    define('BASE_URL', 'http://localhost/Campus-care/');
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    define('BASE_URL', 'http://' . $host . '/');
 }
 
 function getConnection() {

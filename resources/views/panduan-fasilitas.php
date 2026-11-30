@@ -1,47 +1,29 @@
+<?php
+require_once dirname(__DIR__, 2) . '/config/config.php';
+require_once BASE_PATH . '/helpers/auth.php';
+require_once BASE_PATH . '/config/database.php';
+require_once BASE_PATH . '/helpers/users.php';
+
+checkAuth();
+
+$user       = getAuthUser($pdo);
+$pageTitle  = "CampusCare — Panduan Fasilitas";
+$activeMenu = "panduan";
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panduan Fasilitas | KampusCare</title>
-  <link rel="stylesheet" href="../css/style.css">
+  <title><?= htmlspecialchars($pageTitle) ?></title>
+  <link rel="stylesheet" href="<?= BASE_URL ?>resources/css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
-  <!-- HEADER -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#">
-        <span class="brand-icon"><i class="fa-solid fa-building-columns"></i></span>
-        <div>
-          <strong>KampusCare <small>RESMI</small></strong>
-          <em>Sistem Keluhan Universitas Terpadu</em>
-        </div>
-      </a>
-      
-      <nav class="main-nav" aria-label="Navigasi utama">
-        <a href="../../index.html">Beranda</a>
-        <a href="buat-pengaduan.html">Buat Pengaduan</a>
-        <a href="riwayat-pengaduan.html">Riwayat Pengaduan</a>
-        <a class="active" href="#">Panduan Fasilitas</a>
-      </nav>
-      
-      <div class="top-actions">
-        <button class="search"><i class="fa-solid fa-magnifying-glass"></i><span>Cari</span></button>
-        <button class="icon-button" aria-label="Notifikasi"><i class="fa-regular fa-bell"></i><i></i></button>
-        <div class="profile">
-          <b>Dimars Arya</b>
-          <span>Pratama</span>
-        </div>
-        <span class="avatar"><i class="fa-solid fa-user"></i></span>
-      </div>
-    </div>
-  </header>
+  <?php require_once BASE_PATH . '/includes/header.php'; ?>
 
-  <!-- MAIN CONTENT -->
   <main class="page">
-    
-    <!-- HERO / WELCOME SECTION -->
     <section class="panel welcome" style="margin-bottom: 24px; flex-direction: column; align-items: flex-start;">
       <div>
         <div class="eyebrow">
@@ -58,10 +40,7 @@
       </div>
     </section>
 
-    <!-- GRID LAYOUT UTAMA -->
     <div class="dashboard-grid">
-      
-      <!-- KONTEN KIRI (Katalog & Langkah) -->
       <div class="recent">
         <div class="panel" style="margin-bottom: 24px;">
           <div class="section-heading">
@@ -71,7 +50,6 @@
             </div>
           </div>
           
-          <!-- Menggunakan style stats sebagai alternatif grid katalog -->
           <div class="stats" style="padding: 0 17px;">
             <div class="stat panel">
               <div>
@@ -108,7 +86,6 @@
           </div>
         </div>
 
-        <!-- TABEL SLA -->
         <div class="panel table-scroll">
           <div class="section-heading">
             <div>
@@ -149,38 +126,12 @@
         </div>
       </div>
 
-      <!-- SIDEBAR KANAN -->
       <aside class="sidebar">
-        <!-- Panel Download -->
-        <div class="panel side-panel">
-          <div class="side-title">
-            <h2>Pusat Unduhan SOP</h2>
-          </div>
-          <p class="side-intro">Dokumen resmi pedoman tata kelola fasilitas kampus.</p>
-          
-          <div class="maintenance">
-            <div>
-              <b>Pedoman Fasilitas Mahasiswa</b>
-              <span>PDF</span>
-            </div>
-            <p style="margin-top: 5px;">Tahun Akademik 2025/2026</p>
-          </div>
-          <div class="maintenance">
-            <div>
-              <b>SOP Reservasi Ruang</b>
-              <span>PDF</span>
-            </div>
-            <p style="margin-top: 5px;">Revisi 04 - 850 KB</p>
-          </div>
-        </div>
-
-        <!-- Panel Kontak / Emergency -->
         <div class="panel side-panel">
           <div class="side-title">
             <h2>Hotline Cepat Tanggap</h2>
           </div>
           <p class="side-intro">Hubungi layanan darurat untuk tindakan langsung.</p>
-          
           <div class="contact-card emergency">
             <span><i class="fa-solid fa-phone"></i></span>
             <div>
@@ -188,55 +139,12 @@
               <strong>0821-2345-6789</strong>
             </div>
           </div>
-          <div class="contact-card">
-            <span><i class="fa-regular fa-message"></i></span>
-            <div>
-              <b>WHATSAPP SATUAN</b>
-              <strong>0812-8765-5432</strong>
-            </div>
-          </div>
         </div>
       </aside>
-
     </div>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <div class="brand">
-          <span class="brand-icon"><i class="fa-solid fa-building-columns"></i></span>
-          <strong>KampusCare</strong>
-        </div>
-        <p>Kanal aspirasi &amp; pelaporan sarana prasarana resmi Universitas Terpadu.</p>
-        <span class="tag">Status Sistem: Normal (SLA 24 Jam)</span>
-      </div>
-      <div>
-        <h3>Helpdesk DSTI</h3>
-        <p>Direktorat Sistem &amp; Teknologi Informasi</p>
-        <p><i class="fa-regular fa-envelope"></i> helpdesk@kampuscare.id</p>
-        <p><i class="fa-solid fa-phone"></i> Ext. 1004 | (0274) 288-2300</p>
-      </div>
-      <div>
-        <h3>Unit Pengelola Fasilitas</h3>
-        <p>Koordinator Teknisi Lapangan</p>
-        <p>Hotline: 0821-2345-6789</p>
-      </div>
-      <div>
-        <h3>Tautan Cepat</h3>
-        <p>Standar Layanan Operasional (SLA)</p>
-        <p>Peta Zonasi Fasilitas Kampus</p>
-        <p>Portal Reservasi Laboratorium</p>
-      </div>
-    </div>
-    <div class="copyright">
-      <span>© 2025 Universitas Terpadu. Hak Cipta Dilindungi Undang-Undang. KampusCare v2.4.</span>
-      <div style="display: flex; gap: 10px;">
-        <a href="#">Bantuan Penggunaan</a>
-        <a href="#">Syarat Layanan</a>
-      </div>
-    </div>
-  </footer>
+  <!-- DIPERBAIKI: footer.php (bukan header.php) -->
+  <?php require_once BASE_PATH . '/includes/footer.php'; ?>
 </body>
 </html>

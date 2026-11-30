@@ -37,7 +37,7 @@ if (session_status() === PHP_SESSION_NONE) {
     </figure>
   </section>
 
-  <!-- BAGIAN KANAN: Form Login -->
+  <!-- BAGIAN KANAN: Form Login Tunggal Otomatis -->
   <section class="panel">
 
     <?php if (isset($_SESSION['error'])): ?>
@@ -46,55 +46,20 @@ if (session_status() === PHP_SESSION_NONE) {
       </div>
     <?php endif; ?>
 
-    <!-- Action mengarah ke controllers/auth_process.php -->
+    <!-- Form dikirim ke controllers/auth_process.php -->
     <form action="controllers/auth_process.php?action=login" method="POST">
 
-      <input class="sr" type="radio" name="role" id="r-mhs" value="mahasiswa" checked>
-      <input class="sr" type="radio" name="role" id="r-upf" value="upf">
-      <input class="sr" type="radio" name="role" id="r-adm" value="admin">
-
-      <p class="section-label">PILIH HAK AKSES MASUK</p>
-
-      <div class="tabs" role="tablist">
-        <label for="r-mhs" class="tab">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
-          <span>Mahasiswa</span>
-        </label>
-        <label for="r-upf" class="tab">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="m16 11 2 2 4-4"/></svg>
-          <span>Petugas UPF</span>
-        </label>
-        <label for="r-adm" class="tab">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
-          <span>Admin</span>
-        </label>
-      </div>
-
       <div class="card">
-        <div class="group g-mhs">
-          <label for="id-mhs">NIM / Akun Mahasiswa</label>
+        <!-- Input Tunggal Identitas (NIM / NIP / Email) -->
+        <div class="group">
+          <label for="akun">NIM / NIP / ID / Email Kampus</label>
           <div class="input-wrap">
             <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 2-2 3-2s2.5.5 3 2M15 10h3M15 14h3"/></svg>
-            <input id="id-mhs" name="akun_mahasiswa" type="text" placeholder="misal: 21060120140001@ui.ac.id" autocomplete="username">
+            <input id="akun" name="akun" type="text" placeholder="Masukkan NIM, ID Petugas, atau Email" autocomplete="username" required>
           </div>
         </div>
 
-        <div class="group g-upf">
-          <label for="id-upf">ID Petugas UPF / Email</label>
-          <div class="input-wrap">
-            <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 2-2 3-2s2.5.5 3 2M15 10h3M15 14h3"/></svg>
-            <input id="id-upf" name="akun_upf" type="text" placeholder="misal: upf.petugas01@ui.ac.id" autocomplete="username">
-          </div>
-        </div>
-
-        <div class="group g-adm">
-          <label for="id-adm">Username / Email Admin</label>
-          <div class="input-wrap">
-            <svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 2-2 3-2s2.5.5 3 2M15 10h3M15 14h3"/></svg>
-            <input id="id-adm" name="akun_admin" type="text" placeholder="misal: admin@ui.ac.id" autocomplete="username">
-          </div>
-        </div>
-
+        <!-- Input Password -->
         <div class="group">
           <label for="sandi">Kata Sandi</label>
           <div class="input-wrap">
@@ -220,5 +185,26 @@ if (session_status() === PHP_SESSION_NONE) {
   </form>
 </div>
 
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const lihatLogin = document.getElementById('lihat');
+    const sandiLogin = document.getElementById('sandi');
+
+    if (lihatLogin && sandiLogin) {
+      lihatLogin.addEventListener('change', function () {
+        sandiLogin.type = this.checked ? 'text' : 'password';
+      });
+    }
+
+    const lihatDaftar = document.getElementById('lihat2');
+    const sandiDaftar = document.getElementById('d-sandi');
+
+    if (lihatDaftar && sandiDaftar) {
+      lihatDaftar.addEventListener('change', function () {
+        sandiDaftar.type = this.checked ? 'text' : 'password';
+      });
+    }
+  });
+</script>
 </body>
 </html>
